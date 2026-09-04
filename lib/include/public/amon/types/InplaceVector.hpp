@@ -368,6 +368,38 @@ public:
         return *ptr;
     }
 
+    /**
+     * @brief Change the number of stored elements.
+     *
+     * If @p count is less than the current size, the surplus elements at the end are destroyed.
+     * If it is greater, the vector is extended with value-initialized elements, except that
+     * elements of a trivially default-constructible type are left uninitialized.
+     *
+     * @param count New number of elements.
+     * @throws std::length_error if @p count is greater than the capacity.
+     */
+    void resize(SizeType count)
+        requires(std::is_default_constructible_v<T>)
+    {
+        if (count > Capacity) {
+            throw std::length_error("InplaceVector::resize");
+        }
+        if (count < m_size) {
+            if constexpr (!std::is_trivially_destructible_v<T>) {
+                std::destroy(begin() + count, end());
+            }
+            m_size = count;
+            return;
+        }
+        if constexpr (std::is_trivially_default_constructible_v<T>) {
+            m_size = count;
+        } else {
+            while (m_size < count) {
+                emplaceBackUnsafe();
+            }
+        }
+    }
+
 private:
     /// Number of elements currently stored.
     SizeType m_size = 0;
