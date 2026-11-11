@@ -17,8 +17,14 @@
 
 namespace amon::dpdk::pipeline {
 
+/** @brief Statistics of a PcapWriterStream. */
+struct PcapWriterStats : StreamStats {
+    /// Bytes of packet data written to the file.
+    uint64_t writtenBytes;
+};
+
 /** @brief Per-stream packet processor that writes packets to a PCAP file. */
-class PcapWriterStream : public StreamImpl<PcapWriterStream> {
+class PcapWriterStream : public StreamImpl<PcapWriterStream, PcapWriterStats> {
     friend StreamImpl;
 
 public:
