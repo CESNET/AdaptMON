@@ -17,10 +17,6 @@ class DummyStream : public amon::dpdk::pipeline::StreamImpl<DummyStream> {
     friend StreamImpl;
 
 public:
-    /// @brief Get number of processed packets.
-    /// @return Number of processed packets by this stream.
-    uint64_t pktsProcessed() const { return m_pktsProcessed; }
-
     /// @brief Construct a dummy stream.
     /// @param ctx Context identifying the owning stage and stream.
     explicit DummyStream(amon::dpdk::pipeline::StreamContext ctx)
@@ -29,7 +25,8 @@ public:
     }
 
 private:
-    std::atomic_uint64_t m_pktsProcessed;
+    /// @brief Do nothing; StreamImpl counts the packets.
+    /// @param burst Packet burst to process.
     void processImpl(amon::dpdk::PktBurst<amon::dpdk::DpdkPacket>& burst);
 };
 
@@ -41,7 +38,7 @@ public:
     /// @copydoc amon::dpdk::pipeline::Stage::createStream
     void createStream(amon::dpdk::pipeline::StreamContext ctx) override;
 
-    /// @brief Get number of processed packets by all streams.
+    /// @brief Get number of processed packets by all streams, as of their last stats update.
     /// @return Number of processed packets by all streams.
     uint64_t pktsProcessedTotal() const;
 };
