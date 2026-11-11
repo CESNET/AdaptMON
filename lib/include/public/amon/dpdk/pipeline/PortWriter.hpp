@@ -19,8 +19,23 @@
 
 namespace amon::dpdk::pipeline {
 
+/** @brief Statistics of a PortWriterStream. */
+struct PortWriterStats : StreamStats {
+    /// Packets transmitted.
+    uint64_t txPkts;
+    /// Bursts in which the TX queue did not accept any packets.
+    uint64_t burstsWithZeroPktsSent;
+    /// Bursts in which the TX queue did not accept all packets.
+    uint64_t burstsWithSomePktsSent;
+    /// Bursts in which the TX queue did accept all packets.
+    uint64_t burstsWithMaxPktsSent;
+    /// Bursts with no packets to send. Does not count towards `burstsWithNoPktsSent` nor
+    /// `burstsWithMaxPktsSent`.
+    uint64_t burstsWithNoPkts;
+};
+
 /** @brief Per-stream packet processor that transmits bursts through a port TX queue. */
-class PortWriterStream : public StreamImpl<PortWriterStream> {
+class PortWriterStream : public StreamImpl<PortWriterStream, PortWriterStats> {
     friend StreamImpl;
 
 public:
