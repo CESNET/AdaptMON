@@ -12,13 +12,15 @@
 #include <amon/dpdk/DpdkPacket.hpp>
 #include <amon/dpdk/PktBurst.hpp>
 #include <amon/dpdk/pipeline/Stage.hpp>
-#include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/pipeline/StreamImpl.hpp>
 #include <amon/util/Pcap.hpp>
 
 namespace amon::dpdk::pipeline {
 
 /** @brief Per-stream packet processor that writes packets to a PCAP file. */
-class PcapWriterStream : public Stream {
+class PcapWriterStream : public StreamImpl<PcapWriterStream> {
+    friend StreamImpl;
+
 public:
     /**
      * @brief Construct a PCAP writer stream.
@@ -27,6 +29,9 @@ public:
      */
     PcapWriterStream(StreamContext ctx, const std::string& filename);
 
+private:
+    util::PcapWriter m_writer;
+
     /**
      * @brief Write every packet in a burst to the output file.
      *
@@ -34,10 +39,7 @@ public:
      *
      * @param burst Packet burst to write.
      */
-    void process(PktBurst<DpdkPacket>& burst) override;
-
-private:
-    util::PcapWriter m_writer;
+    void processImpl(PktBurst<DpdkPacket>& burst);
 };
 
 /** @brief Pipeline stage that creates one PCAP output file per stream. */

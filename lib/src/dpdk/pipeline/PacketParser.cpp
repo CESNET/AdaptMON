@@ -15,13 +15,13 @@ PacketParserStream::PacketParserStream(
     StreamContext ctx,
     PacketParserConfig config,
     layers::LayerType firstLayer)
-    : Stream(ctx)
+    : StreamImpl(ctx)
     , m_packetParser(config)
     , m_firstLayer(firstLayer)
 {
 }
 
-void PacketParserStream::process(PktBurst<DpdkPacket>& burst)
+void PacketParserStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     for (auto& pkt : burst) {
         m_packetParser.parse(pkt->packet(), m_firstLayer);

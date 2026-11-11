@@ -10,22 +10,27 @@
 #pragma once
 
 #include <amon/dpdk/pipeline/Stage.hpp>
-#include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/pipeline/StreamImpl.hpp>
 
 /// @brief Instance that gets initialized per-worker.
-class DummyStream : public amon::dpdk::pipeline::Stream {
+class DummyStream : public amon::dpdk::pipeline::StreamImpl<DummyStream> {
+    friend StreamImpl;
+
 public:
-    using amon::dpdk::pipeline::Stream::Stream;
-
-    /// @copydoc amon::dpdk::pipeline::Stream::process
-    void process(amon::dpdk::PktBurst<amon::dpdk::DpdkPacket>& burst) override;
-
     /// @brief Get number of processed packets.
     /// @return Number of processed packets by this stream.
     uint64_t pktsProcessed() const { return m_pktsProcessed; }
 
+    /// @brief Construct a dummy stream.
+    /// @param ctx Context identifying the owning stage and stream.
+    explicit DummyStream(amon::dpdk::pipeline::StreamContext ctx)
+        : StreamImpl(ctx)
+    {
+    }
+
 private:
     std::atomic_uint64_t m_pktsProcessed;
+    void processImpl(amon::dpdk::PktBurst<amon::dpdk::DpdkPacket>& burst);
 };
 
 /// @brief Instance that gets initialized once.

@@ -26,17 +26,41 @@ struct StreamContext {
     uint16_t id;
 };
 
+/** @brief Statistics collected by every stream. */
+struct StreamStats {
+    /// Packets in the bursts passed to process().
+    uint64_t inPkts;
+    /// Packets left in the bursts after process().
+    uint64_t outPkts;
+    /// Number of process() calls, including calls with an empty burst.
+    uint64_t bursts;
+    /// TSC value when last updating the stats.
+    uint64_t tsc;
+};
+
 /**
  * @brief Per-worker packet processing unit owned by a Stage.
  *
- * A concrete stream derives from Stream and implements process(). Its owning Stage constructs one
- * instance for each worker through addStream():
+ * A concrete stream derives from StreamImpl, which implements the statistics part of this
+ * interface, and provides processImpl(). Its owning Stage constructs one instance for each worker
+ * through addStream():
  * @code
- * class PacketSizeHistogramStream : public Stream {
- * public:
- *     using Stream::Stream;
+ * class PacketSizeHistogramStream : public StreamImpl<PacketSizeHistogramStream> {
+ *     friend StreamImpl;
  *
- *     void process(PktBurst<DpdkPacket>& burst) override
+ * public:
+ *     explicit PacketSizeHistogramStream(StreamContext ctx)
+ *         : StreamImpl(ctx)
+ *     {
+ *     }
+ *
+ *     const std::array<uint64_t, 4>& histogram() const { return m_histogram; }
+ *
+ * private:
+ *     // Packet counts for sizes <=64, 65-512, 513-1500, and >1500 bytes.
+ *     std::array<uint64_t, 4> m_histogram {};
+ *
+ *     void processImpl(PktBurst<DpdkPacket>& burst)
  *     {
  *         for (auto* packet : burst) {
  *             const auto size = rte_pktmbuf_pkt_len(packet->mbuf());
@@ -47,12 +71,6 @@ struct StreamContext {
  *             ++m_histogram[bucket];
  *         }
  *     }
- *
- *     const std::array<uint64_t, 4>& histogram() const { return m_histogram; }
- *
- * private:
- *     // Packet counts for sizes <=64, 65-512, 513-1500, and >1500 bytes.
- *     std::array<uint64_t, 4> m_histogram {};
  * };
  *
  * class PacketSizeHistogram : public Stage {
@@ -81,6 +99,19 @@ public:
      */
     virtual void process(PktBurst<DpdkPacket>& burst) = 0;
 
+    /**
+     * @brief Update stream stats.
+     *
+     * This method is automatically called by the pipeline. Its purpose is to atomically update the
+     * stats accumulated in `process()` so that they can be retrieved using `basicStats()`.
+     *
+     * It is called less often than `process()` (by the pipeline runner by default once per
+     * 100 ms) so that we avoid these atomic operations on every run of the hot path in `process()`.
+     *
+     * This method may only be called by the same thread that is calling `process()`.
+     */
+    virtual void update() = 0;
+
     /** @brief Destroy the stream. */
     virtual ~Stream() = default;
 
@@ -95,6 +126,12 @@ public:
      * @return Zero-based identifier within the owning stage.
      */
     uint16_t id() const { return m_context.id; }
+
+    /**
+     * @brief Get the basic stats.
+     * @return The basic stats.
+     */
+    virtual StreamStats basicStats() const = 0;
 
 private:
     StreamContext m_context;

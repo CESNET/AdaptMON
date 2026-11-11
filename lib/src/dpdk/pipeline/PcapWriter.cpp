@@ -12,12 +12,12 @@
 namespace amon::dpdk::pipeline {
 
 PcapWriterStream::PcapWriterStream(StreamContext ctx, const std::string& filename)
-    : Stream(ctx)
+    : StreamImpl(ctx)
     , m_writer(filename)
 {
 }
 
-void PcapWriterStream::process(PktBurst<DpdkPacket>& burst)
+void PcapWriterStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     for (const auto& pkt : burst) {
         m_writer.writePacket(pkt->packet().data, pkt->packet().timestamp);

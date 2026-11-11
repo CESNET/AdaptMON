@@ -13,12 +13,14 @@
 #include <amon/dpdk/DpdkPacket.hpp>
 #include <amon/dpdk/PktBurst.hpp>
 #include <amon/dpdk/pipeline/Stage.hpp>
-#include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/pipeline/StreamImpl.hpp>
 
 namespace amon::dpdk::pipeline {
 
 /// @brief Packet parser stream.
-class PacketParserStream : public Stream {
+class PacketParserStream : public StreamImpl<PacketParserStream> {
+    friend StreamImpl;
+
 public:
     /**
      * @brief Construct a packet parser stream.
@@ -28,6 +30,10 @@ public:
      */
     PacketParserStream(StreamContext ctx, PacketParserConfig config, layers::LayerType firstLayer);
 
+private:
+    amon::PacketParser m_packetParser;
+    layers::LayerType m_firstLayer;
+
     /**
      * @brief Parse every packet in a burst and populate its amon::Packet structure.
      *
@@ -35,11 +41,7 @@ public:
      *
      * @param burst Packet burst to process.
      */
-    void process(PktBurst<DpdkPacket>& burst) override;
-
-private:
-    amon::PacketParser m_packetParser;
-    layers::LayerType m_firstLayer;
+    void processImpl(PktBurst<DpdkPacket>& burst);
 };
 
 /// @brief Packet parser stage.
