@@ -12,12 +12,12 @@
 namespace amon::dpdk::pipeline {
 
 PortReaderStream::PortReaderStream(StreamContext ctx, PortRxQueue queue)
-    : Stream(ctx)
+    : StreamImpl(ctx)
     , m_queue(std::move(queue))
 {
 }
 
-void PortReaderStream::process(PktBurst<DpdkPacket>& burst)
+void PortReaderStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     m_queue.receive(burst);
 }

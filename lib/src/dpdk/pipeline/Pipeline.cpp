@@ -11,6 +11,8 @@
 
 #include <csignal>
 
+#include <rte_cycles.h>
+
 namespace amon::dpdk::pipeline {
 
 Pipeline::Pipeline(Blueprint blueprint, PipelineConfig config)
@@ -105,13 +107,37 @@ void Pipeline::exceptionHandler(uint16_t workerId, const std::exception_ptr& ex)
 void Pipeline::lcoreMain(uint16_t workerId, const std::atomic_bool& stopFlag) noexcept
 {
     try {
+        // Setup
+        const auto updateStats = [&] {
+            for (auto& stage : m_stages) {
+                stage->update(workerId);
+            }
+        };
+        const uint64_t updateIntervalCycles
+            = rte_get_tsc_hz() * static_cast<uint64_t>(m_config.statsUpdateInterval.count()) / 1000;
+        uint64_t lastUpdate = 0;
+
         auto burst = PktBurst<DpdkPacket> {m_config.burstSize};
+
+        // Main loop
         while (!stopFlag.load(std::memory_order_relaxed)) {
+            // Process burst
             for (auto& stage : m_stages) {
                 stage->process(workerId, burst);
             }
             burst.clear();
+
+            // Update stats if its time...
+            const uint64_t now = rte_rdtsc();
+            if (now - lastUpdate >= updateIntervalCycles) {
+                updateStats();
+                lastUpdate = now;
+            }
         }
+
+        // Update stats one more time after finishing so the latest stats are stored after pipeline
+        // stop
+        updateStats();
 
     } catch (...) { // NOLINT(bugprone-empty-catch)
         exceptionHandler(workerId, std::current_exception());

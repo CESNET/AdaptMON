@@ -12,12 +12,12 @@
 namespace amon::dpdk::pipeline {
 
 PortWriterStream::PortWriterStream(StreamContext ctx, PortTxQueue queue)
-    : Stream(ctx)
+    : StreamImpl(ctx)
     , m_queue(std::move(queue))
 {
 }
 
-void PortWriterStream::process(PktBurst<DpdkPacket>& burst)
+void PortWriterStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     m_queue.transmit(burst);
 }

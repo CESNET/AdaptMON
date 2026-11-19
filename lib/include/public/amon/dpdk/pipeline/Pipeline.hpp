@@ -16,6 +16,7 @@
 #include <amon/dpdk/pipeline/Blueprint.hpp>
 #include <amon/dpdk/pipeline/Stage.hpp>
 
+#include <chrono>
 #include <memory>
 #include <vector>
 
@@ -33,6 +34,9 @@ struct PipelineConfig {
     uint16_t burstSize;
     /// Name of the pipeline.
     std::string name = "main";
+    /// How often each worker publishes the stats of its streams. They are also published when the
+    /// worker stops.
+    std::chrono::milliseconds statsUpdateInterval {100};
 };
 
 /**

@@ -62,6 +62,13 @@ public:
     void process(uint16_t streamId, PktBurst<DpdkPacket>& burst);
 
     /**
+     * @brief Publish the stats of a selected stream.
+     * @param streamId ID of the stream whose stats are published.
+     * @note Must be called from the worker that processes the stream.
+     */
+    void update(uint16_t streamId);
+
+    /**
      * @brief Get streams the stage holds.
      * @return The streams.
      */

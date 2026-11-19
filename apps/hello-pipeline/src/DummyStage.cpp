@@ -9,10 +9,7 @@
 
 #include "DummyStage.hpp"
 
-void DummyStream::process(amon::dpdk::PktBurst<amon::dpdk::DpdkPacket>& burst)
-{
-    m_pktsProcessed += burst.size();
-}
+void DummyStream::processImpl(amon::dpdk::PktBurst<amon::dpdk::DpdkPacket>& /*burst*/) {}
 
 void DummyStage::createStream(amon::dpdk::pipeline::StreamContext ctx)
 {
@@ -23,7 +20,7 @@ uint64_t DummyStage::pktsProcessedTotal() const
 {
     uint64_t sum = 0;
     for (const auto& stream : streams()) {
-        sum += dynamic_cast<DummyStream*>(stream.get())->pktsProcessed();
+        sum += stream->basicStats().inPkts;
     }
     return sum;
 }

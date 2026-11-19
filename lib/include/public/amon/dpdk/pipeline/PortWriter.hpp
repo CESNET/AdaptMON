@@ -13,14 +13,16 @@
 #include <amon/dpdk/PktBurst.hpp>
 #include <amon/dpdk/Port.hpp>
 #include <amon/dpdk/pipeline/Stage.hpp>
-#include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/pipeline/StreamImpl.hpp>
 
 #include <utility>
 
 namespace amon::dpdk::pipeline {
 
 /** @brief Per-stream packet processor that transmits bursts through a port TX queue. */
-class PortWriterStream : public Stream {
+class PortWriterStream : public StreamImpl<PortWriterStream> {
+    friend StreamImpl;
+
 public:
     /**
      * @brief Construct a port writer stream.
@@ -28,6 +30,9 @@ public:
      * @param queue TX queue through which packets are transmitted.
      */
     PortWriterStream(StreamContext ctx, PortTxQueue queue);
+
+private:
+    PortTxQueue m_queue;
 
     /**
      * @brief Transmit a packet burst.
@@ -37,10 +42,7 @@ public:
      *
      * @param burst Burst to transmit.
      */
-    void process(PktBurst<DpdkPacket>& burst) override;
-
-private:
-    PortTxQueue m_queue;
+    void processImpl(PktBurst<DpdkPacket>& burst);
 };
 
 /** @brief Pipeline stage that assigns a port TX queue to each stream. */

@@ -13,12 +13,14 @@
 #include <amon/dpdk/PktBurst.hpp>
 #include <amon/dpdk/Port.hpp>
 #include <amon/dpdk/pipeline/Stage.hpp>
-#include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/pipeline/StreamImpl.hpp>
 
 namespace amon::dpdk::pipeline {
 
 /** @brief Per-stream packet processor that receives bursts from a port RX queue. */
-class PortReaderStream : public Stream {
+class PortReaderStream : public StreamImpl<PortReaderStream> {
+    friend StreamImpl;
+
 public:
     /**
      * @brief Construct a port reader stream.
@@ -27,14 +29,14 @@ public:
      */
     PortReaderStream(StreamContext ctx, PortRxQueue queue);
 
+private:
+    PortRxQueue m_queue;
+
     /**
      * @brief Receive available packets into a burst.
      * @param burst Burst populated with received packets.
      */
-    void process(PktBurst<DpdkPacket>& burst) override;
-
-private:
-    PortRxQueue m_queue;
+    void processImpl(PktBurst<DpdkPacket>& burst);
 };
 
 /** @brief Pipeline stage that assigns a port RX queue to each stream. */

@@ -35,4 +35,9 @@ void Stage::process(uint16_t streamId, PktBurst<DpdkPacket>& burst)
     m_streams[streamId]->process(burst);
 }
 
+void Stage::update(uint16_t streamId)
+{
+    m_streams[streamId]->update();
+}
+
 } // namespace amon::dpdk::pipeline
