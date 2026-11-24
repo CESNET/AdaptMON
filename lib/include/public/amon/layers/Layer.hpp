@@ -9,8 +9,10 @@
 
 #pragma once
 
+#include <amon/amon.hpp>
 #include <amon/util/Formatter.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string_view>
@@ -166,6 +168,9 @@ enum class LayerError : uint16_t {
     BAD_ENCAPSULATION,
     BAD_ETHERTYPE,
 
+    // Special value representing the count of enums values. Must always be last!
+    LayerError_COUNT, // NOLINT(readability-identifier-naming)
+
 };
 
 /**
@@ -194,6 +199,8 @@ constexpr std::string_view layerErrorToString(LayerError err)
         return "BAD_ENCAPSULATION";
     case LayerError::BAD_ETHERTYPE:
         return "BAD_ETHERTYPE";
+    case LayerError::LayerError_COUNT:
+        break; // Continue to throw statement
     }
 
     throw std::logic_error("Invalid LayerError to convert.");

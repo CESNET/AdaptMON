@@ -17,8 +17,23 @@
 
 namespace amon::dpdk::pipeline {
 
+/** @brief Statistics of a PortReaderStream. */
+struct PortReaderStats : StreamStats {
+    /// Packets received.
+    uint64_t rxPkts;
+    /// Polls that received no packets.
+    uint64_t burstsWithZeroPktsRead;
+    /// Polls that received more than zero but less than max packets.
+    uint64_t burstsWithSomePktsRead;
+    /// Polls that filled all free space in the burst, meaning more packets may be waiting.
+    uint64_t burstsWithMaxPktsRead;
+    /// No poll performed because the burst we got was already full. Does not count towards
+    /// `burstsWithZeroPktsRead` nor `burstsWithMaxPktsRead`.
+    uint64_t burstsWithNoSpace;
+};
+
 /** @brief Per-stream packet processor that receives bursts from a port RX queue. */
-class PortReaderStream : public StreamImpl<PortReaderStream> {
+class PortReaderStream : public StreamImpl<PortReaderStream, PortReaderStats> {
     friend StreamImpl;
 
 public:

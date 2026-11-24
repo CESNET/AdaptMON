@@ -20,7 +20,9 @@ PcapWriterStream::PcapWriterStream(StreamContext ctx, const std::string& filenam
 void PcapWriterStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     for (const auto& pkt : burst) {
-        m_writer.writePacket(pkt->packet().data, pkt->packet().timestamp);
+        const auto& packet = pkt->packet();
+        m_writer.writePacket(packet.data, packet.timestamp);
+        m_stats.writtenBytes += packet.data.size();
     }
 }
 

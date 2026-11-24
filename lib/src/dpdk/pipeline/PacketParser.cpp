@@ -9,7 +9,35 @@
 
 #include <amon/dpdk/pipeline/PacketParser.hpp>
 
+#include <optional>
+#include <variant>
+
 namespace amon::dpdk::pipeline {
+
+static void countProtocols(const Packet& packet, PacketParserStats& stats)
+{
+    if (packet.layout.empty()) {
+        return;
+    }
+
+    const auto& outer = packet.layout[0];
+
+    const auto l3Type = (outer.l3 && std::holds_alternative<PacketLayer>(packet.layers[*outer.l3]))
+        ? std::get<PacketLayer>(packet.layers[*outer.l3]).type
+        : layers::LayerType::UNKNOWN;
+    stats.ipv4Pkts += static_cast<uint64_t>(l3Type == layers::LayerType::IPV4);
+    stats.ipv6Pkts += static_cast<uint64_t>(l3Type == layers::LayerType::IPV6);
+
+    const auto l4Type = (outer.l4 && std::holds_alternative<PacketLayer>(packet.layers[*outer.l4]))
+        ? std::get<PacketLayer>(packet.layers[*outer.l4]).type
+        : layers::LayerType::UNKNOWN;
+    stats.tcpPkts += static_cast<uint64_t>(l4Type == layers::LayerType::TCP);
+    stats.udpPkts += static_cast<uint64_t>(l4Type == layers::LayerType::UDP);
+    stats.icmpPkts += static_cast<uint64_t>(
+        l4Type == layers::LayerType::ICMP || l4Type == layers::LayerType::ICMPV6);
+
+    stats.tunneledPkts += static_cast<uint64_t>(packet.layout.size() > 1);
+}
 
 PacketParserStream::PacketParserStream(
     StreamContext ctx,
@@ -24,7 +52,13 @@ PacketParserStream::PacketParserStream(
 void PacketParserStream::processImpl(PktBurst<DpdkPacket>& burst)
 {
     for (auto& pkt : burst) {
-        m_packetParser.parse(pkt->packet(), m_firstLayer);
+        auto& packet = pkt->packet();
+        const auto err = m_packetParser.parse(packet, m_firstLayer);
+        if (err != layers::LayerError::NONE) {
+            ++m_stats.parseErrors;
+            ++m_stats.errorsByType[static_cast<std::size_t>(err)];
+        }
+        countProtocols(packet, m_stats);
     }
 }
 
