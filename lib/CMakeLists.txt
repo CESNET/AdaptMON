@@ -61,6 +61,7 @@ set_target_properties(amon-lib PROPERTIES
 
 if (AMON_ENABLE_DPDK)
     add_library(amon-dpdk
+        src/dpdk/filter/Acl.cpp
         src/dpdk/Allocator.cpp
         src/dpdk/dpdk.cpp
         src/dpdk/DpdkPacket.cpp
