@@ -94,10 +94,18 @@ enum TCPOptionKind : uint8_t {
     SACK = 5,
     /// Timestamp – used for RTT measurement and protection against wrapped sequence numbers
     TIMESTAMP = 8,
+    /// MD5 Signature – authenticates segments of BGP sessions (RFC 2385)
+    MD5_SIGNATURE = 19,
+    /// TCP Authentication Option – successor of the MD5 Signature (RFC 5925)
+    TCP_AO = 29,
     /// Multipath TCP – for splitting TCP flow across multiple paths
     MPTCP = 30,
     /// TCP Fast Open – allows sending data in SYN for faster connection setup
     TFO = 34,
+    /// Experiment – first kind shared by experiments told apart by an identifier (RFC 6994)
+    EXPERIMENT_1 = 253,
+    /// Experiment – second kind shared by experiments told apart by an identifier (RFC 6994)
+    EXPERIMENT_2 = 254,
 };
 
 // Forward declaration
