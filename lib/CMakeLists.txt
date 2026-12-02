@@ -33,6 +33,7 @@ add_library(amon-lib
     src/Strerror.cpp
     src/types/BigEndian.cpp
     src/types/ByteArray.cpp
+    src/types/InplaceVector.cpp
     src/types/IPAddress.cpp
     src/types/MACAddress.cpp
     src/types/Singleton.cpp
