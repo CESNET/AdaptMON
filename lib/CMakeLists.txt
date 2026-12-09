@@ -71,6 +71,7 @@ if (AMON_ENABLE_DPDK)
         src/dpdk/GlobalLCorePool.cpp
         src/dpdk/LCore.cpp
         src/dpdk/pipeline/Blueprint.cpp
+        src/dpdk/pipeline/PacketParser.cpp
         src/dpdk/pipeline/PcapWriter.cpp
         src/dpdk/pipeline/Pipeline.cpp
         src/dpdk/pipeline/PortReader.cpp
@@ -85,6 +86,7 @@ if (AMON_ENABLE_DPDK)
         src/dpdk/porthooks/I40E.cpp
         src/dpdk/porthooks/MLX5.cpp
         src/dpdk/SocketID.cpp
+        src/dpdk/util.cpp
         src/dpdk/XStats.cpp
     )
 

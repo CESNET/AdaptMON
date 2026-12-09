@@ -64,6 +64,9 @@ public:
      */
     PortReader(StageContext ctx, PortHandle port);
 
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "PortReader"; }
+
     /**
      * @brief Create a reader backed by the RX queue matching the stream ID.
      * @param ctx Context of the stream to create.

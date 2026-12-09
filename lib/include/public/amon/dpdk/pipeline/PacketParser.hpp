@@ -86,6 +86,9 @@ public:
         PacketParserConfig config = PacketParserConfig {},
         layers::LayerType firstLayer = layers::LayerType::ETHERNET);
 
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "PacketParser"; }
+
     /**
      * @brief Create the stream.
      * @param ctx Context of the stream to create.

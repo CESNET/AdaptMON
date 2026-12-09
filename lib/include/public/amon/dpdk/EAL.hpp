@@ -51,7 +51,7 @@ public:
      *
      * @param[in,out] args An ArgvList containing the command-line arguments.
      */
-    EAL(util::ArgvList& args);
+    EAL(amon::util::ArgvList& args);
 
     /**
      * @brief Construct an EAL instance from a vector of strings.

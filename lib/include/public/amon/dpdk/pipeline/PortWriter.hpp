@@ -70,6 +70,9 @@ public:
      */
     PortWriter(StageContext ctx, PortHandle port);
 
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "PortWriter"; }
+
     /**
      * @brief Create a writer backed by the TX queue matching the stream ID.
      * @param ctx Context of the stream to create.

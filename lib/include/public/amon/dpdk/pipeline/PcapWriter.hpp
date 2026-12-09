@@ -36,7 +36,7 @@ public:
     PcapWriterStream(StreamContext ctx, const std::string& filename);
 
 private:
-    util::PcapWriter m_writer;
+    amon::util::PcapWriter m_writer;
 
     /**
      * @brief Write every packet in a burst to the output file.
@@ -58,6 +58,9 @@ public:
      * stream ID is supplied as the first formatting argument.
      */
     PcapWriter(StageContext ctx, std::string outputFilePattern);
+
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "PcapWriter"; }
 
     /**
      * @brief Create the PCAP writer for a stream.

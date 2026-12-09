@@ -15,6 +15,7 @@
 #include <amon/dpdk/pipeline/Stream.hpp>
 
 #include <memory>
+#include <string_view>
 #include <vector>
 
 namespace amon::dpdk::pipeline {
@@ -44,6 +45,12 @@ public:
      * @param context Stage context.
      */
     Stage(StageContext context);
+
+    /**
+     * @brief Get name of the stage.
+     * @return Name of the stage.
+     */
+    virtual std::string_view name() const = 0;
 
     /** @brief Destroy the stage and its streams. */
     virtual ~Stage() = default;

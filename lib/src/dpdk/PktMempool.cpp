@@ -22,7 +22,7 @@ static Logger g_logger = LoggerProvider::get("PktMempool");
 
 PktMempoolHandle::PktMempoolHandle(const PktMempoolConfig& config)
 {
-    static util::NameGenerator nameGen {"amonPktMempool{}"};
+    static amon::util::NameGenerator nameGen {"amonPktMempool{}"};
     const std::string name {nameGen.next()};
 
     g_logger.info("Creating mempool '{}'", name);

@@ -31,7 +31,7 @@ static void warnIfNotMainLcore(Logger& logger, std::string_view function)
     }
 }
 
-void format(const LCore& value, util::Formatter& fmt)
+void format(const LCore& value, amon::util::Formatter& fmt)
 {
     fmt.format("LCore(socketId={}, coreId={})", value.socketId, value.coreId);
 }
