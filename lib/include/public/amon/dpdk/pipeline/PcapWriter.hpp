@@ -59,6 +59,9 @@ public:
      */
     PcapWriter(StageContext ctx, std::string outputFilePattern);
 
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "PcapWriter"; }
+
     /**
      * @brief Create the PCAP writer for a stream.
      * @param ctx Context of the stream to create.

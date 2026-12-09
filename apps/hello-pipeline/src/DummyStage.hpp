@@ -41,4 +41,7 @@ public:
     /// @brief Get number of processed packets by all streams, as of their last stats update.
     /// @return Number of processed packets by all streams.
     uint64_t pktsProcessedTotal() const;
+
+    /// @copydoc amon::dpdk::pipeline::Stage::name()
+    std::string_view name() const override { return "Dummy"; }
 };
