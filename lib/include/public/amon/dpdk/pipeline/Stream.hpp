@@ -34,8 +34,9 @@ struct StreamStats {
     uint64_t outPkts;
     /// Number of process() calls, including calls with an empty burst.
     uint64_t bursts;
-    /// TSC value when last updating the stats.
-    uint64_t tsc;
+    /// Time of the last stats update in nanoseconds. Derived from the TSC, so it is monotonic but
+    /// has an arbitrary epoch: only differences between two updates are meaningful.
+    uint64_t lastUpdateNanos;
 };
 
 /**

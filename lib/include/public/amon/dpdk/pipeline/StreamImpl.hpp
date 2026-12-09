@@ -11,6 +11,7 @@
 #include <amon/dpdk/DpdkPacket.hpp>
 #include <amon/dpdk/PktBurst.hpp>
 #include <amon/dpdk/pipeline/Stream.hpp>
+#include <amon/dpdk/util.hpp>
 #include <amon/types/SeqLock.hpp>
 
 #include <type_traits>
@@ -74,7 +75,7 @@ public:
      */
     void update() override
     {
-        m_stats.tsc = rte_rdtsc();
+        m_stats.lastUpdateNanos = amon::dpdk::util::tscToNanos(rte_rdtsc());
         m_statsCopy->store(m_stats);
     }
 
