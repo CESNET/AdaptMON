@@ -46,7 +46,12 @@ IPv6RoutingView::create(std::span<const std::byte> data) noexcept
     if (data.size() < sizeof(IPv6RoutingHeader)) {
         return std::unexpected(LayerError::HEADER_SHORT);
     }
-    return IPv6RoutingView(data);
+
+    auto view = IPv6RoutingView(data);
+    if (data.size() < view.headerLength()) {
+        return std::unexpected(LayerError::BAD_LEN_FIELD);
+    }
+    return view;
 }
 
 static_assert(std::is_standard_layout<IPv6Header>(), "Unexpected data type layout for IPv6Header");
@@ -192,6 +197,15 @@ TEST(AmonLayersIPv6, IPv6routingviewHeaderTooShort)
     std::vector<std::byte> bytes(2, std::byte {0});
     auto result = IPv6RoutingView::create(std::span<const std::byte>(bytes));
     EXPECT_TRUE(result.error() == LayerError::HEADER_SHORT);
+}
+
+TEST(AmonLayersIPv6, IPv6routingviewLengthFieldExceedsData)
+{
+    // Length = 2 announces a 24-byte header, but only 8 bytes are present
+    std::vector<std::byte> bytes(8, std::byte {0});
+    bytes[1] = std::byte {0x02};
+    auto result = IPv6RoutingView::create(std::span<const std::byte>(bytes));
+    EXPECT_TRUE(result.error() == LayerError::BAD_LEN_FIELD);
 }
 
 TEST(AmonLayersIPv6, IPv6routingviewCreateValidRoutingHeader)
