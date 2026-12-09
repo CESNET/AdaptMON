@@ -36,7 +36,7 @@ public:
     PcapWriterStream(StreamContext ctx, const std::string& filename);
 
 private:
-    util::PcapWriter m_writer;
+    amon::util::PcapWriter m_writer;
 
     /**
      * @brief Write every packet in a burst to the output file.

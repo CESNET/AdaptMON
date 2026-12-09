@@ -35,7 +35,7 @@ struct LCore {
  * @param fmt The formatter.
  * @param value The value to format.
  */
-void format(const LCore& value, util::Formatter& fmt);
+void format(const LCore& value, amon::util::Formatter& fmt);
 
 /// @brief Forward declaration.
 class LCoreHandle;
@@ -221,7 +221,7 @@ private:
     LCoreHandle(LCore core, std::shared_ptr<LCorePool> pool);
 
     /// RAII-owned core, returned to pool on release.
-    util::UniqueResource<Lease, Lease::Release> m_lease;
+    amon::util::UniqueResource<Lease, Lease::Release> m_lease;
     /// Launch state (nullptr before start / after join).
     std::unique_ptr<LaunchContext> m_launchCtx;
     /// Per-instance logger.

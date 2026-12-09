@@ -20,7 +20,7 @@ EAL::EAL(int& argc, char**& argv)
     std::tie(argc, argv) = init(argc, argv);
 }
 
-EAL::EAL(util::ArgvList& args)
+EAL::EAL(amon::util::ArgvList& args)
 {
     const auto [argc, argv] = init(args.argc(), args.argv());
     args = {std::ranges::subrange(argv, argv + argc) | std::ranges::to<std::vector<std::string>>()};
@@ -28,7 +28,7 @@ EAL::EAL(util::ArgvList& args)
 
 EAL::EAL(std::vector<std::string>& args)
 {
-    util::ArgvList argsList {args};
+    amon::util::ArgvList argsList {args};
     const auto [newArgc, _] = init(argsList.argc(), argsList.argv());
     const auto nParsed = static_cast<ssize_t>(args.size()) - newArgc;
     // + 1 because we are keeping the first argument, which is the program name
